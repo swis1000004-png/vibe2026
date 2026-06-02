@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 할일</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tailwind.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-50 via-sky-50 to-lime-50 text-slate-900">
+  <div class="app-shell max-w-[1024px] mx-auto px-4 py-6 sm:px-6">
+    <header class="app-header mb-8 flex flex-col gap-5 rounded-[2rem] bg-white/80 p-6 shadow-[0_30px_75px_-35px_rgba(79,70,229,0.3)] backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">오늘의 할일</h1>
+        <p class="mt-2 text-sm text-slate-600 sm:text-base">당일 할일을 등록, 수정, 완료, 삭제하고 관리합니다.</p>
+      </div>
+      <div class="inline-flex items-center justify-center rounded-full bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm shadow-slate-200/80" id="todayDate"></div>
+    </header>
+
+    <section id="palettePanel" class="palette-panel mb-8 rounded-[2rem] bg-white/80 p-6 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.2)] backdrop-blur-sm">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">색상 테마 선택</h2>
+          <p class="mt-1 text-sm text-slate-500">10가지 파스텔 컬러 중 하나를 선택하여 전체 앱 색상을 바꿉니다.</p>
+        </div>
+        <div class="text-sm text-slate-500">선택한 색상은 저장됩니다.</div>
+      </div>
+      <div class="mt-5 grid grid-cols-5 gap-3 sm:grid-cols-10">
+        <button type="button" class="palette-option" data-palette="blush" aria-label="블러쉬 테마" style="background: linear-gradient(135deg, #fbcfe8, #fee2e2);"></button>
+        <button type="button" class="palette-option" data-palette="peach" aria-label="피치 테마" style="background: linear-gradient(135deg, #fed7aa, #fde68a);"></button>
+        <button type="button" class="palette-option" data-palette="lavender" aria-label="라벤더 테마" style="background: linear-gradient(135deg, #c7d2fe, #e9d5ff);"></button>
+        <button type="button" class="palette-option" data-palette="mint" aria-label="민트 테마" style="background: linear-gradient(135deg, #bbf7d0, #bde0fe);"></button>
+        <button type="button" class="palette-option" data-palette="sky" aria-label="스카이 테마" style="background: linear-gradient(135deg, #bae6fd, #c7d2fe);"></button>
+        <button type="button" class="palette-option" data-palette="teal" aria-label="틸 테마" style="background: linear-gradient(135deg, #99f6e4, #a5f3fc);"></button>
+        <button type="button" class="palette-option" data-palette="lemon" aria-label="레몬 테마" style="background: linear-gradient(135deg, #fef9c3, #fde68a);"></button>
+        <button type="button" class="palette-option" data-palette="orchid" aria-label="오키드 테마" style="background: linear-gradient(135deg, #f5d0fe, #fbcfe8);"></button>
+        <button type="button" class="palette-option" data-palette="sage" aria-label="세이지 테마" style="background: linear-gradient(135deg, #dcfce7, #d9f99d);"></button>
+        <button type="button" class="palette-option" data-palette="coral" aria-label="코랄 테마" style="background: linear-gradient(135deg, #fed7aa, #fecaca);"></button>
+      </div>
+    </section>
+
+    <section class="todo-panel mb-8 rounded-[2rem] bg-white/85 p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.25)] backdrop-blur-sm">
+      <form id="todoForm" class="space-y-5">
+        <div class="space-y-2">
+          <label for="todoTitle" class="block text-sm font-medium text-slate-700">할일 제목</label>
+          <input id="todoTitle" name="title" type="text" placeholder="오늘 할 일을 입력하세요" required class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200" />
+        </div>
+        <div class="space-y-2">
+          <label for="todoDescription" class="block text-sm font-medium text-slate-700">세부 설명</label>
+          <textarea id="todoDescription" name="description" rows="3" placeholder="선택 사항: 자세한 내용을 입력하세요" class="w-full resize-none rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"></textarea>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div class="space-y-2">
+            <label for="todoPriority" class="block text-sm font-medium text-slate-700">우선순위</label>
+            <select id="todoPriority" name="priority" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200">
+              <option value="Medium" selected>보통</option>
+              <option value="High">높음</option>
+              <option value="Low">낮음</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="submitButton" class="accent-button inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-slate-200/70 transition hover:-translate-y-0.5">할일 추가</button>
+            <button type="button" id="cancelEditButton" class="hidden rounded-full bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">취소</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="toolbar mt-8 flex flex-col gap-4 rounded-[2rem] bg-slate-50/80 p-4 shadow-inner shadow-slate-100 sm:flex-row sm:items-center sm:justify-between">
+        <div class="filters flex flex-wrap gap-3" role="tablist" aria-label="할일 필터">
+          <button type="button" class="filter-button active rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-100" data-filter="all">전체</button>
+          <button type="button" class="filter-button rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-200" data-filter="active">진행중</button>
+          <button type="button" class="filter-button rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-200" data-filter="completed">완료</button>
+        </div>
+        <div class="sort-group flex items-center gap-3 text-sm text-slate-600">
+          <label for="sortOption" class="font-medium">정렬</label>
+          <select id="sortOption" class="rounded-3xl border border-slate-200 bg-white px-4 py-2 text-slate-900 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200">
+            <option value="createdAt">등록순</option>
+            <option value="priority">우선순위</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="list-panel rounded-[2rem] bg-white/85 p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.25)] backdrop-blur-sm">
+      <div class="list-header mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900">오늘의 할일 목록</h2>
+        <span id="taskSummary" class="text-sm text-slate-500"></span>
+      </div>
+      <ul id="todoList" class="todo-list space-y-4"></ul>
+      <p id="emptyState" class="empty-state hidden rounded-[1.8rem] bg-slate-50 p-8 text-center text-slate-500 shadow-sm">등록된 오늘의 할일이 없습니다. 새로운 할일을 추가해 보세요.</p>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

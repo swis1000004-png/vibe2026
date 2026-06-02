@@ -1,0 +1,310 @@
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f7fb;
+  color: #1c2533;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(2rem, 2.5vw, 2.7rem);
+}
+
+.subtitle {
+  margin: 0;
+  color: #5f6e85;
+}
+
+.date-badge {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #e8eef8;
+  color: #2f4d7c;
+  font-weight: 600;
+}
+
+.todo-panel,
+.list-panel {
+  background: #ffffff;
+  border: 1px solid #dde3ed;
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 12px 28px rgba(16, 44, 86, 0.08);
+  margin-bottom: 20px;
+}
+
+.todo-form {
+  display: grid;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  gap: 10px;
+}
+
+.form-row label {
+  font-size: 0.94rem;
+  color: #4d5d7a;
+}
+
+.form-row input,
+.form-row textarea,
+.form-row select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd2e0;
+  border-radius: 14px;
+  font-size: 1rem;
+  background: #f9fbff;
+  color: #18212b;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.split-row {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  align-items: end;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button,
+.filter-button,
+.sort-group select {
+  appearance: none;
+  border: 1px solid #3b5d9d;
+  border-radius: 999px;
+  background: #3b5d9d;
+  color: #fff;
+  cursor: pointer;
+  padding: 12px 18px;
+  font-size: 0.98rem;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover,
+.filter-button:hover,
+.sort-group select:hover {
+  background: #2f4b89;
+}
+
+button.secondary,
+.filter-button.secondary {
+  border-color: #8a98b9;
+  background: #edf2fb;
+  color: #2e3c59;
+}
+
+button.secondary:hover {
+  background: #e3eaf8;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.toolbar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-button {
+  border: 1px solid transparent;
+  background: #e9eef9;
+  color: #3b4b66;
+}
+
+.filter-button.active {
+  background: #3b5d9d;
+  color: #fff;
+}
+
+.sort-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sort-group label {
+  color: #4d5d7a;
+}
+
+.sort-group select {
+  border: 1px solid #cbd2e0;
+  background: #fff;
+  color: #18212b;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.task-summary {
+  color: #5f6e85;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.todo-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #f8fbff;
+  border: 1px solid #dbe4f2;
+}
+
+.todo-card.completed {
+  opacity: 0.72;
+  background: #edf4e8;
+}
+
+.todo-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.todo-title {
+  margin: 0;
+  font-size: 1.1rem;
+  word-break: break-word;
+}
+
+.todo-title.completed {
+  text-decoration: line-through;
+}
+
+.todo-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #5f6e85;
+  font-size: 0.92rem;
+}
+
+.priority-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.priority-High {
+  background: #ffe4e6;
+  color: #a42f3f;
+}
+
+.priority-Medium {
+  background: #e5ebff;
+  color: #2d4f95;
+}
+
+.priority-Low {
+  background: #e7f4e8;
+  color: #2f6c3f;
+}
+
+.todo-description {
+  margin: 0;
+  color: #3a475e;
+  line-height: 1.55;
+}
+
+.todo-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.todo-actions button {
+  min-width: 110px;
+}
+
+.todo-actions button.complete {
+  background: #3b8c56;
+}
+
+.todo-actions button.delete {
+  background: #c63b4d;
+}
+
+.todo-actions button.edit {
+  background: #5269b4;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 30px 20px;
+  border-radius: 18px;
+  text-align: center;
+  color: #5f6e85;
+  background: #f3f7ff;
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    padding: 16px;
+  }
+
+  .split-row {
+    grid-template-columns: 1fr;
+  }
+
+  .todo-card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
