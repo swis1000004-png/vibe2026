@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>테트리스 게임 v2 - 폭탄 모드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .game-container {
+            display: flex;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(4px);
+        }
+
+        .game-board {
+            position: relative;
+            width: 250px;
+            height: 500px;
+            background: #1a1a2e;
+            border: 3px solid #00d4ff;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+            width: 100%;
+            height: 100%;
+            gap: 0;
+        }
+
+        .cell {
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            background: #0f3460;
+        }
+
+        .cell.filled {
+            background: #00d4ff;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5), 0 0 5px rgba(0, 212, 255, 0.8);
+        }
+
+        .cell.block-I { background: #00f0ff; }
+        .cell.block-O { background: #ffff00; }
+        .cell.block-T { background: #ff00ff; }
+        .cell.block-S { background: #00ff00; }
+        .cell.block-Z { background: #ff0000; }
+        .cell.block-J { background: #0000ff; }
+        .cell.block-L { background: #ff8800; }
+
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 20px;
+            color: white;
+            min-width: 200px;
+        }
+
+        .info-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00d4ff;
+        }
+
+        .info-section h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value, .level-value, .lines-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffff00;
+        }
+
+        .next-block {
+            width: 120px;
+            height: 120px;
+            background: #0f3460;
+            border: 2px solid #00d4ff;
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 1px;
+            border-radius: 5px;
+        }
+
+        .next-cell {
+            background: #0f3460;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .next-cell.filled {
+            background: #00d4ff;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-play {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .btn-play:hover {
+            background: #00cc00;
+            transform: scale(1.05);
+        }
+
+        .btn-pause {
+            background: #ffaa00;
+            color: #000;
+        }
+
+        .btn-pause:hover {
+            background: #ff8800;
+            transform: scale(1.05);
+        }
+
+        .btn-reset {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .btn-reset:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+
+        .controls {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #00d4ff;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .controls h4 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .controls p {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            border-radius: 5px;
+        }
+
+        .game-over.active {
+            display: flex;
+        }
+
+        .game-over-content {
+            text-align: center;
+            color: white;
+        }
+
+        .game-over-content h2 {
+            font-size: 36px;
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+
+        .game-over-content p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .title {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .cell.bomb-item {
+            background: #ff1493;
+            animation: bombPulse 0.5s infinite alternate;
+        }
+
+        @keyframes bombPulse {
+            from { background: #ff1493; box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 20, 147, 0.8); }
+            to { background: #ff69b4; box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 105, 180, 1); }
+        }
+
+        @keyframes bombExplode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .bomb-explosion {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle, #ffff00, #ff8800);
+            border-radius: 50%;
+            animation: bombExplode 0.5s ease-out;
+            pointer-events: none;
+        }
+
+        .bomb-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 20, 147, 0.2);
+            border: 2px solid #ff1493;
+        }
+
+        .bomb-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff1493;
+        }
+
+        .btn-bomb {
+            background: #ff1493;
+            color: #fff;
+            flex: 1;
+        }
+
+        .btn-bomb:hover:not(:disabled) {
+            background: #ff69b4;
+            transform: scale(1.05);
+        }
+
+        .btn-bomb:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="title">TETRIS</div>
+        <div class="game-container">
+            <div class="game-board">
+                <div class="grid" id="gameBoard"></div>
+                <div class="game-over" id="gameOver">
+                    <div class="game-over-content">
+                        <h2>게임 오버!</h2>
+                        <p id="finalScore">최종 점수: 0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-section">
+                    <h3>점수</h3>
+                    <div class="score-value" id="score">0</div>
+                </div>
+
+                <div class="info-section">
+                    <h3>레벨</h3>
+                    <div class="level-value" id="level">1</div>
+                </div>
+
+                <div class="info-section">
+                    <h3>라인</h3>
+                    <div class="lines-value" id="lines">0</div>
+                </div>
+
+                <div class="info-section bomb-info">
+                    <h3 style="color: #ff1493; margin: 0;">폭탄</h3>
+                    <div class="bomb-count" id="bombCount">0</div>
+                </div>
+
+                <div class="info-section">
+
+                <div class="info-section">
+                    <h3>다음 블록</h3>
+                    <div class="next-block" id="nextBlock"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-play" id="startBtn" onclick="startGame()">게임 시작</button>
+                    <button class="btn-pause" id="pauseBtn" onclick="togglePause()" disabled>일시 정지</button>
+                    <button class="btn-bomb" id="bombBtn" onclick="useBomb()" disabled>💣 폭탄 사용</button>
+                    <button class="btn-reset" onclick="resetGame()">리셋</button>
+                </div>
+
+                <div class="controls">
+                    <h4>조작법</h4>
+                    <p>← → : 이동</p>
+                    <p>↓ : 아래로</p>
+                    <p>W : 회전</p>
+                    <p>스페이스 : 빠른 내림</p>
+                    <p style="color: #ff1493; margin-top: 10px; border-top: 1px solid #ff1493; padding-top: 10px;">B : 폭탄 사용</p>
+                    <p style="font-size: 10px; color: #aaa; margin-top: 5px;">폭탄은 게임 진행중 일정 확률로 획득됩니다</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COLS = 10;
+        const ROWS = 20;
+
+        const TETROMINOES = {
+            'I': { shape: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]], color: 'block-I' },
+            'O': { shape: [[1, 1], [1, 1]], color: 'block-O' },
+            'T': { shape: [[0, 1, 0], [1, 1, 1], [0, 0, 0]], color: 'block-T' },
+            'S': { shape: [[0, 1, 1], [1, 1, 0], [0, 0, 0]], color: 'block-S' },
+            'Z': { shape: [[1, 1, 0], [0, 1, 1], [0, 0, 0]], color: 'block-Z' },
+            'J': { shape: [[1, 0, 0], [1, 1, 1], [0, 0, 0]], color: 'block-J' },
+            'L': { shape: [[0, 0, 1], [1, 1, 1], [0, 0, 0]], color: 'block-L' }
+        };
+
+        let board = [];
+        let currentPiece = null;
+        let nextPiece = null;
+        let gameRunning = false;
+        let gamePaused = false;
+        let score = 0;
+        let level = 1;
+        let lines = 0;
+        let bombCount = 0;
+        let gameSpeed = 1000;
+        let dropInterval = null;
+        let bombItems = [];  // 폭탄 아이템의 위치 저장
+
+        function initializeBoard() {
+            board = Array(ROWS).fill(null).map(() => Array(COLS).fill(null));
+        }
+
+        function createCell(index) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.id = `cell-${index}`;
+            return cell;
+        }
+
+        function initializeGrid() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            for (let i = 0; i < ROWS * COLS; i++) {
+                gameBoard.appendChild(createCell(i));
+            }
+        }
+
+        function getRandomPiece() {
+            const keys = Object.keys(TETROMINOES);
+            const randomKey = keys[Math.floor(Math.random() * keys.length)];
+            return {
+                type: randomKey,
+                shape: JSON.parse(JSON.stringify(TETROMINOES[randomKey].shape)),
+                color: TETROMINOES[randomKey].color,
+                row: 0,
+                col: Math.floor(COLS / 2) - 2
+            };
+        }
+
+        function startGame() {
+            if (!gameRunning) {
+                gameRunning = true;
+                gamePaused = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('gameOver').classList.remove('active');
+                
+                if (!currentPiece) {
+                    currentPiece = getRandomPiece();
+                    nextPiece = getRandomPiece();
+                    updateNextBlockDisplay();
+                }
+                
+                dropInterval = setInterval(dropPiece, gameSpeed);
+            }
+        }
+
+        function togglePause() {
+            if (gameRunning) {
+                gamePaused = !gamePaused;
+                const pauseBtn = document.getElementById('pauseBtn');
+                pauseBtn.textContent = gamePaused ? '재개' : '일시 정지';
+                
+                if (gamePaused) {
+                    clearInterval(dropInterval);
+                } else {
+                    dropInterval = setInterval(dropPiece, gameSpeed);
+                }
+            }
+        }
+
+        function resetGame() {
+            gameRunning = false;
+            gamePaused = false;
+            score = 0;
+            level = 1;
+            lines = 0;
+            bombCount = 0;
+            gameSpeed = 1000;
+            bombItems = [];
+            
+            clearInterval(dropInterval);
+            initializeBoard();
+            initializeGrid();
+            updateDisplay();
+            
+            currentPiece = null;
+            nextPiece = null;
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('bombBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = '일시 정지';
+            document.getElementById('gameOver').classList.remove('active');
+        }
+
+        function canMove(piece, newRow, newCol) {
+            for (let r = 0; r < piece.shape.length; r++) {
+                for (let c = 0; c < piece.shape[r].length; c++) {
+                    if (piece.shape[r][c]) {
+                        const boardRow = newRow + r;
+                        const boardCol = newCol + c;
+                        
+                        if (boardRow < 0 || boardRow >= ROWS || boardCol < 0 || boardCol >= COLS) {
+                            return false;
+                        }
+                        
+                        if (board[boardRow][boardCol] !== null) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placePiece(piece) {
+            for (let r = 0; r < piece.shape.length; r++) {
+                for (let c = 0; c < piece.shape[r].length; c++) {
+                    if (piece.shape[r][c]) {
+                        const boardRow = piece.row + r;
+                        const boardCol = piece.col + c;
+                        
+                        if (boardRow >= 0 && boardRow < ROWS && boardCol >= 0 && boardCol < COLS) {
+                            board[boardRow][boardCol] = piece.color;
+                        }
+                    }
+                }
+            }
+        }
+
+        function rotatePiece(piece) {
+            const oldShape = piece.shape;
+            const newShape = [];
+            
+            const n = oldShape.length;
+            const m = oldShape[0].length;
+            
+            for (let c = 0; c < m; c++) {
+                const row = [];
+                for (let r = n - 1; r >= 0; r--) {
+                    row.push(oldShape[r][c]);
+                }
+                newShape.push(row);
+            }
+            
+            piece.shape = newShape;
+            
+            if (!canMove(piece, piece.row, piece.col)) {
+                piece.shape = oldShape;
+                return false;
+            }
+            
+            return true;
+        }
+
+        function dropPiece() {
+            if (!currentPiece) {
+                currentPiece = nextPiece || getRandomPiece();
+                nextPiece = getRandomPiece();
+                updateNextBlockDisplay();
+            }
+            
+            if (canMove(currentPiece, currentPiece.row + 1, currentPiece.col)) {
+                currentPiece.row++;
+            } else {
+                placePiece(currentPiece);
+                clearLines();
+                currentPiece = nextPiece;
+                nextPiece = getRandomPiece();
+                updateNextBlockDisplay();
+                
+                if (!canMove(currentPiece, currentPiece.row, currentPiece.col)) {
+                    endGame();
+                    return;
+                }
+            }
+            
+            updateDisplay();
+        }
+
+        function clearLines() {
+            let linesCleared = 0;
+            
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (board[r].every(cell => cell !== null)) {
+                    board.splice(r, 1);
+                    board.unshift(Array(COLS).fill(null));
+                    linesCleared++;
+                    r++;
+                }
+            }
+            
+            if (linesCleared > 0) {
+                lines += linesCleared;
+                score += linesCleared * linesCleared * 100;
+                
+                // 5% 확률로 폭탄 획득
+                if (Math.random() < 0.05) {
+                    bombCount += linesCleared;
+                    document.getElementById('bombCount').textContent = bombCount;
+                    document.getElementById('bombBtn').disabled = false;
+                }
+                
+                level = Math.floor(lines / 10) + 1;
+                gameSpeed = Math.max(100, 1000 - (level - 1) * 50);
+                
+                clearInterval(dropInterval);
+                dropInterval = setInterval(dropPiece, gameSpeed);
+            }
+        }
+
+        function useBomb() {
+            if (bombCount <= 0 || !gameRunning || gamePaused) return;
+            
+            // 맨 아래 두 줄을 제거
+            for (let r = ROWS - 1; r >= Math.max(0, ROWS - 2); r--) {
+                board[r] = Array(COLS).fill(null);
+            }
+            
+            // 폭발 애니메이션
+            for (let c = 0; c < COLS; c++) {
+                const index = (ROWS - 1) * COLS + c;
+                const cell = document.getElementById(`cell-${index}`);
+                if (cell) {
+                    const explosion = document.createElement('div');
+                    explosion.className = 'bomb-explosion';
+                    explosion.style.left = (c * (250 / COLS)) + 'px';
+                    explosion.style.top = ((ROWS - 1) * (500 / ROWS)) + 'px';
+                    document.getElementById('gameBoard').appendChild(explosion);
+                    setTimeout(() => explosion.remove(), 500);
+                }
+            }
+            
+            bombCount--;
+            document.getElementById('bombCount').textContent = bombCount;
+            
+            // 폭탄 버튼 상태 업데이트
+            if (bombCount === 0) {
+                document.getElementById('bombBtn').disabled = true;
+            }
+            
+            updateDisplay();
+        }
+
+        function updateNextBlockDisplay() {
+            const nextBlockDiv = document.getElementById('nextBlock');
+            nextBlockDiv.innerHTML = '';
+            
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'next-cell';
+                nextBlockDiv.appendChild(cell);
+            }
+            
+            const shape = nextPiece.shape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const index = r * 4 + c;
+                        nextBlockDiv.children[index].classList.add('filled');
+                        nextBlockDiv.children[index].classList.add(nextPiece.color);
+                    }
+                }
+            }
+        }
+
+        function updateDisplay() {
+            // Clear all cells
+            for (let i = 0; i < ROWS * COLS; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.className = 'cell';
+            }
+            
+            // Draw board
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c]) {
+                        const index = r * COLS + c;
+                        const cell = document.getElementById(`cell-${index}`);
+                        cell.classList.add('filled', board[r][c]);
+                    }
+                }
+            }
+            
+            // Draw current piece
+            if (currentPiece) {
+                for (let r = 0; r < currentPiece.shape.length; r++) {
+                    for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                        if (currentPiece.shape[r][c]) {
+                            const boardRow = currentPiece.row + r;
+                            const boardCol = currentPiece.col + c;
+                            
+                            if (boardRow >= 0 && boardRow < ROWS && boardCol >= 0 && boardCol < COLS) {
+                                const index = boardRow * COLS + boardCol;
+                                const cell = document.getElementById(`cell-${index}`);
+                                cell.classList.add('filled', currentPiece.color);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Update score display
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('lines').textContent = lines;
+            document.getElementById('bombCount').textContent = bombCount;
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(dropInterval);
+            document.getElementById('finalScore').textContent = `최종 점수: ${score}`;
+            document.getElementById('gameOver').classList.add('active');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning || gamePaused || !currentPiece) return;
+            
+            switch(e.key) {
+                case 'ArrowLeft':
+                    if (canMove(currentPiece, currentPiece.row, currentPiece.col - 1)) {
+                        currentPiece.col--;
+                        updateDisplay();
+                    }
+                    break;
+                case 'ArrowRight':
+                    if (canMove(currentPiece, currentPiece.row, currentPiece.col + 1)) {
+                        currentPiece.col++;
+                        updateDisplay();
+                    }
+                    break;
+                case 'ArrowDown':
+                    if (canMove(currentPiece, currentPiece.row + 1, currentPiece.col)) {
+                        currentPiece.row++;
+                        score += 1;
+                        updateDisplay();
+                    }
+                    break;
+                case 'w':
+                case 'W':
+                    if (rotatePiece(currentPiece)) {
+                        updateDisplay();
+                    }
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    while (canMove(currentPiece, currentPiece.row + 1, currentPiece.col)) {
+                        currentPiece.row++;
+                        score += 2;
+                    }
+                    dropPiece();
+                    break;
+                case 'b':
+                case 'B':
+                    useBomb();
+                    break;
+            }
+        });
+
+        // Initialize
+        initializeBoard();
+        initializeGrid();
+        updateDisplay();
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+:root{
+  --bg:#f6fbf6;
+  --card:#ffffffdd;
+  --text:#2b3b2a;
+  --muted:#6b6b6b;
+  --accent1:#66B47E; /* soft green */
+  --accent2:#ff8c42; /* warm orange */
+  --container:1100px;
+}
+*{box-sizing:border-box}
+body{font-family: 'Noto Serif KR', Georgia, 'Times New Roman', serif;margin:0;background:var(--bg);color:var(--text);line-height:1.75;background-image: url("../images/watercolor-bg.svg");background-size:cover;background-position:center fixed}
+.container{max-width:var(--container);margin:0 auto;padding:1rem}
+.site-header{background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7));border-bottom:1px solid rgba(120,120,120,0.06);backdrop-filter: blur(4px)}
+.site-header .container{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem}
+.logo{font-weight:700;color:var(--text);text-decoration:none;font-family:'Nanum Brush Script', 'Noto Serif KR', serif;font-size:1.25rem}
+nav a{margin-left:1rem;color:var(--muted);text-decoration:none}
+nav a.active, nav a:hover{color:var(--text)}
+.hero{padding:3rem 0}
+.hero-grid{display:grid;grid-template-columns:160px 1fr;gap:1rem;align-items:center}
+.avatar{width:140px;height:140px;border-radius:16px;border:4px solid rgba(255,255,255,0.85);box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+.avatar.medium{width:220px;height:220px}
+.intro h1{margin:0 0 0.25rem 0;font-size:2.4rem;font-family:'Nanum Brush Script', 'Noto Serif KR', serif;color:var(--accent1)}
+.tagline{color:var(--accent2);font-weight:600;margin:0 0 1rem 0}
+.intro p{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));padding:0.6rem;border-radius:8px}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;padding:0.5rem 0.9rem;border-radius:10px;text-decoration:none;box-shadow:0 6px 18px rgba(102,180,126,0.12)}
+.btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent2)}
+.featured{padding:1.5rem 0}
+.poem-preview{background:var(--card);padding:1rem;border-radius:12px;box-shadow:0 8px 30px rgba(38,62,51,0.06);border-left:6px solid rgba(102,180,126,0.18)}
+.poem-line{font-style:italic;color:#3a5b45}
+.site-footer{padding:1.25rem 0;color:var(--muted);border-top:1px solid rgba(0,0,0,0.04)}
+.about-grid{display:grid;grid-template-columns:220px 1fr;gap:1rem;align-items:start}
+form{display:grid;gap:0.6rem;max-width:540px}
+label{display:flex;flex-direction:column}
+input,textarea{padding:0.6rem;border:1px solid rgba(120,120,120,0.12);border-radius:8px}
+.muted{color:var(--muted)}
+.small{font-size:0.95rem}
+
+@media(max-width:720px){
+  .hero-grid,.about-grid{grid-template-columns:1fr}
+  nav{display:none}
+  .avatar{width:120px;height:120px}
+  .intro h1{font-size:1.8rem}
+}

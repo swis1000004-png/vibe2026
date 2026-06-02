@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>연락 — 방랑시인 상이</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme-overrides.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">방랑시인 상이</a>
+      <nav>
+        <a href="index.html">홈</a>
+        <a href="about.html">소개</a>
+        <a href="poems.html">시</a>
+        <a href="contact.html" class="active">연락</a>
+      </nav>
+      <img src="images/leaf.svg" class="deco leaf" alt="leaf">
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>연락</h1>
+    <p>작업 의뢰나 낭독회 초청, 협업 제안은 아래 양식을 이용해 주세요.</p>
+    <form id="contactForm">
+      <label>이름<input type="text" name="name" required></label>
+      <label>이메일<input type="email" name="email" required></label>
+      <label>메시지<textarea name="message" rows="6" required></textarea></label>
+      <button type="submit" class="btn">보내기</button>
+      <p id="formMsg" class="muted"></p>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 방랑시인 상이</div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
